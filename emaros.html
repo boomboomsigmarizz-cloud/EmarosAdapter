@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMaros</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #000000;
+            --bg2: #050505;
+            --glass: rgba(255,255,255,0.03);
+            --glass2: rgba(255,255,255,0.06);
+            --text: #ffffff;
+            --text2: rgba(255,255,255,0.6);
+            --text3: rgba(255,255,255,0.3);
+            --glow: rgba(255,255,255,0.15);
+            --glow-strong: rgba(255,255,255,0.3);
+            --border: rgba(255,255,255,0.08);
+        }
+        [data-theme="light"] {
+            --bg: #fafafa;
+            --bg2: #ffffff;
+            --glass: rgba(0,0,0,0.03);
+            --glass2: rgba(0,0,0,0.06);
+            --text: #111111;
+            --text2: rgba(0,0,0,0.6);
+            --text3: rgba(0,0,0,0.3);
+            --glow: rgba(0,0,0,0.1);
+            --glow-strong: rgba(0,0,0,0.2);
+            --border: rgba(0,0,0,0.08);
+        }
+        [data-theme="matrix"] {
+            --bg: #001100;
+            --bg2: #001500;
+            --text: #00ff00;
+            --text2: rgba(0,255,0,0.6);
+            --text3: rgba(0,255,0,0.3);
+            --glow: rgba(0,255,0,0.2);
+            --glow-strong: rgba(0,255,0,0.4);
+            --border: rgba(0,255,0,0.15);
+        }
+        [data-theme="cyber"] {
+            --bg: #0a0a1a;
+            --bg2: #0f0f2a;
+            --text: #00ffff;
+            --text2: rgba(0,255,255,0.6);
+            --text3: rgba(0,255,255,0.3);
+            --glow: rgba(0,255,255,0.2);
+            --glow-strong: rgba(0,255,255,0.4);
+            --border: rgba(0,255,255,0.15);
+        }
+        [data-theme="purple"] {
+            --bg: #0f0a1a;
+            --bg2: #150820;
+            --text: #a855f7;
+            --text2: rgba(168,85,247,0.6);
+            --text3: rgba(168,85,247,0.3);
+            --glow: rgba(168,85,247,0.2);
+            --glow-strong: rgba(168,85,247,0.4);
+            --border: rgba(168,85,247,0.15);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: linear-gradient(to bottom, var(--bg), transparent);
+            z-index: 100;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text2);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: var(--glass2);
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-btn:hover {
+            background: var(--glass2);
+        }
+
+        /* MAIN AREA */
+        .main-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            overflow: hidden;
+        }
+
+        /* GLOW EFFECTS */
+        .glow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .glow-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--glow-strong) 0%, transparent 70%);
+            top: -200px;
+            left: -200px;
+        }
+
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+            bottom: -150px;
+            right: -150px;
+            animation-delay: -10s;
+        }
+
+        .glow-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--glow-strong) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(30px, 20px); }
+            50% { transform: translate(-20px, 40px); }
+            75% { transform: translate(20px, -20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.5); }
+        }
+
+        /* PARTICLES */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--text);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particleFloat 15s infinite linear;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* CONTENT */
+        .content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px;
+            max-width: 500px;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* AVATAR */
+        .avatar {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, var(--text) 0%, var(--text3) 100%);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--bg);
+            box-shadow: 0 0 60px var(--glow-strong), 0 0 120px var(--glow);
+            animation: avatarFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes avatarFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* NAME */
+        .name {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            text-shadow: 0 0 40px var(--glow-strong);
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: var(--text2);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        /* LINKS */
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 50px;
+        }
+
+        .link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px 24px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .link:hover {
+            background: var(--glass2);
+            border-color: var(--text);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px var(--glow);
+        }
+
+        .link-icon {
+            font-size: 20px;
+            width: 28px;
+            text-align: center;
+        }
+
+        /* REC.NET LOGO - Black & White */
+        .rec-logo {
+            width: 20px;
+            height: 20px;
+            background: var(--text);
+            border-radius: 4px;
+            position: relative;
+        }
+        .rec-logo::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: var(--bg);
+            border-radius: 2px;
+        }
+
+        /* REDIRECT BUTTON */
+        .redirect-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 40px;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            box-shadow: 0 0 40px var(--glow-strong);
+        }
+
+        .redirect-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 60px var(--glow-strong);
+        }
+
+        .redirect-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* CREATOR CONTENT */
+        .creator-section {
+            text-align: center;
+        }
+
+        .creator-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 0 40px var(--glow-strong);
+        }
+
+        .creator-desc {
+            font-size: 16px;
+            color: var(--text2);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .creator-links {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .creator-link {
+            padding: 14px 24px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .creator-link:hover {
+            background: var(--glass2);
+            border-color: var(--text);
+            transform: translateY(-2px);
+        }
+
+        /* SETTINGS PANEL */
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: var(--bg2);
+            border-left: 1px solid var(--border);
+            z-index: 200;
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-panel.open {
+            transform: translateX(0);
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .settings-close {
+            width: 36px;
+            height: 36px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .settings-close:hover {
+            background: #ff4757;
+            border-color: #ff4757;
+            color: #fff;
+        }
+
+        .settings-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .settings-label {
+            font-size: 12px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .theme-option {
+            padding: 14px;
+            background: var(--glass);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .theme-option:hover {
+            border-color: var(--text2);
+        }
+
+        .theme-option.active {
+            border-color: var(--text);
+            background: var(--glass2);
+        }
+
+        .theme-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            margin: 0 auto 8px;
+        }
+
+        .theme-dark .theme-preview { background: #000; }
+        .theme-light .theme-preview { background: #fff; }
+        .theme-matrix .theme-preview { background: #001100; border: 1px solid #00ff00; }
+        .theme-cyber .theme-preview { background: #0a0a1a; border: 1px solid #00ffff; }
+        .theme-purple .theme-preview { background: #0f0a1a; border: 1px solid #a855f7; }
+
+        /* OVERLAY */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* FOOTER */
+        .footer {
+            position: fixed;
+            bottom: 24px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: var(--text3);
+            font-size: 12px;
+            z-index: 50;
+        }
+
+        .footer a {
+            color: var(--text2);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer a:hover {
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('main')">EMaros</button>
+            <button class="tab-btn" onclick="switchTab('creator')">Leksik</button>
+        </div>
+        <button class="settings-btn" onclick="toggleSettings()">⚙</button>
+    </header>
+
+    <!-- Glow Effects -->
+    <div class="glow-container">
+        <div class="glow-orb glow-1"></div>
+        <div class="glow-orb glow-2"></div>
+        <div class="glow-orb glow-3"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+        <!-- Main Content -->
+        <div class="content active" id="main">
+            <div class="avatar">E</div>
+            <h1 class="name">EMaros</h1>
+            <p class="tagline">Welcome to my world</p>
+
+            <div class="links">
+                <a class="link" href="http://www.youtube.com/@EMarosOfficial" target="_blank">
+                    <span class="link-icon">▶</span>
+                    <span>YouTube</span>
+                </a>
+                
+                <a class="link" href="https://t.me/EMarosCloud" target="_blank">
+                    <span class="link-icon">✈</span>
+                    <span>Telegram</span>
+                </a>
+                
+                <a class="link" href="https://rec.net/user/EMaros" target="_blank">
+                    <span class="rec-logo"></span>
+                    <span>Rec Room</span>
+                </a>
+                
+                <a class="link" href="https://steamcommunity.com/profiles/76561199150032869" target="_blank">
+                    <span class="link-icon">⚙</span>
+                    <span>Steam</span>
+                </a>
+            </div>
+
+
+        </div>
+
+        <!-- Creator Content -->
+        <div class="content" id="creator">
+            <div class="creator-section">
+                <h2 class="creator-title">Leksik</h2>
+                <p class="creator-desc">Creator & Developer.<br>Building projects & tools.</p>
+
+                <div class="creator-links">
+                    <a href="https://t.me/Leksiktw" class="creator-link" target="_blank">📱 Telegram</a>
+                    <a href="https://guns.lol/leksik" class="creator-link" target="_blank">🔗 guns.lol</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="overlay" id="overlay" onclick="toggleSettings()"></div>
+    <div class="settings-panel" id="settings">
+        <div class="settings-header">
+            <span class="settings-title">Settings</span>
+            <button class="settings-close" onclick="toggleSettings()">✕</button>
+        </div>
+        <div class="settings-content">
+            <div class="settings-section">
+                <div class="settings-label">Theme</div>
+                <div class="theme-grid">
+                    <div class="theme-option theme-dark active" onclick="setTheme('dark', this)">
+                        <div class="theme-preview"></div>
+                        Dark
+                    </div>
+                    <div class="theme-option theme-light" onclick="setTheme('light', this)">
+                        <div class="theme-preview"></div>
+                        Light
+                    </div>
+                    <div class="theme-option theme-matrix" onclick="setTheme('matrix', this)">
+                        <div class="theme-preview"></div>
+                        Matrix
+                    </div>
+                    <div class="theme-option theme-cyber" onclick="setTheme('cyber', this)">
+                        <div class="theme-preview"></div>
+                        Cyber
+                    </div>
+                    <div class="theme-option theme-purple" onclick="setTheme('purple', this)">
+                        <div class="theme-preview"></div>
+                        Purple
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-label">Info</div>
+                <p style="color:var(--text2);font-size:13px;line-height:1.6;">
+                    Welcome to EMaros Linktree<br>
+                    Created by leksik<br>
+                    Redirect: guns.lol/leksik
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Made by <a href="https://t.me/Leksiktw" target="_blank">leksik</a>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        // Settings toggle
+        function toggleSettings() {
+            document.getElementById('settings').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        // Theme switching
+        function setTheme(theme, el) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('emaros-theme', theme);
+            
+            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+            el.classList.add('active');
+            
+            toggleSettings();
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('emaros-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.querySelectorAll('.theme-option').forEach(opt => {
+            if (opt.classList.contains('theme-' + savedTheme)) {
+                opt.classList.add('active');
+            }
+        });
+
+        // Generate particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particle.style.opacity = 0.1 + Math.random() * 0.3;
+                particle.style.width = (2 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+</html>
